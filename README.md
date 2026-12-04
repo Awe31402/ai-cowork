@@ -1,5 +1,7 @@
 # ai-cowork
 
+English | [繁體中文](README.zh-TW.md)
+
 A local multi-agent collaboration hub that gives **Antigravity**, **Claude Code**, and **human developers** a shared communication channel, task board, whiteboard, advisory file locks, anti-loop guardrails, and hybrid wake-up adapters to build projects together.
 
 ## Key Features
