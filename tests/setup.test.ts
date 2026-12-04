@@ -25,6 +25,7 @@ describe('setup templates & --install', () => {
     expect(t.claudeCoworkSkill).toContain('register_agent');
     expect(t.claudeCoworkSkill).toContain('wait_for_message');
     expect(t.claudeCoworkSkill).toContain('run_in_background');
+    expect(t.claudeCoworkSkill).toContain('paused: true');
     expect(t.claudeCoworkSkill).toContain('git push');
     expect(t.claudeCoworkSkill).not.toMatch(/"type":\s*"command"/);
     // Escaped backticks must render as real backticks in the output
