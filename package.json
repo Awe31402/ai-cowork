@@ -1,0 +1,32 @@
+{
+  "name": "ai-cowork",
+  "version": "0.1.0",
+  "description": "Local multi-agent collaboration hub (MCP + HTTP Daemon + Web Dashboard + CLI) for Antigravity & Claude AI agents",
+  "type": "module",
+  "bin": {
+    "ai-cowork": "./dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('node:fs'); fs.cpSync('src/web/public', 'dist/web/public', { recursive: true }); fs.chmodSync('dist/cli.js', 0o755);\"",
+    "dev": "tsx src/cli.ts",
+    "serve": "tsx src/cli.ts serve",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

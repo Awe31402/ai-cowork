@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Cowork — Multi-Agent Collaboration Hub</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-dot" id="sseDot" title="SSE connection"></span>
+          <strong>ai-cowork</strong>
+        </div>
+        <select id="projectSelect" class="select"></select>
+        <button id="newProjectBtn" class="btn btn-ghost" title="Register a project directory">+ Project</button>
+      </div>
+      <div class="topbar-right">
+        <button id="projectPauseBtn" class="btn btn-warn">Pause Project</button>
+        <button id="globalPauseBtn" class="btn btn-danger">Global Pause</button>
+        <button id="exportBtn" class="btn btn-ghost">Export MD</button>
+      </div>
+    </header>
+
+    <div id="pauseBanner" class="pause-banner hidden"></div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="chat">Threads &amp; Chat <span class="badge" id="badgeThreads">0</span></button>
+      <button class="tab" data-tab="tasks">Task Board <span class="badge" id="badgeTasks">0</span></button>
+      <button class="tab" data-tab="whiteboard">Whiteboard <span class="badge" id="badgeWb">0</span></button>
+      <button class="tab" data-tab="agents">Agents &amp; Locks <span class="badge" id="badgeClaims">0</span></button>
+    </nav>
+
+    <main class="main">
+      <!-- Empty state when no project -->
+      <section id="emptyState" class="empty-state hidden">
+        <h2>No projects registered yet</h2>
+        <p>Start an Antigravity or Claude session with the <code>ai-cowork</code> MCP server, or add a project directory above.</p>
+      </section>
+
+      <!-- TAB 1: Threads & Chat -->
+      <section id="tab-chat" class="tab-panel active">
+        <div class="chat-layout">
+          <aside class="thread-sidebar">
+            <div class="sidebar-header">
+              <span>Threads</span>
+              <button id="newThreadBtn" class="btn btn-sm">+ Thread</button>
+            </div>
+            <div id="threadList" class="thread-list"></div>
+          </aside>
+
+          <div class="chat-main">
+            <div id="threadHeader" class="thread-header">
+              <div>
+                <h2 id="activeThreadTitle">Select a thread</h2>
+                <div id="activeThreadMeta" class="muted"></div>
+              </div>
+              <div class="thread-actions">
+                <button id="resumeThreadBtn" class="btn btn-warn hidden">Resume (+10 turns)</button>
+                <button id="resolveThreadBtn" class="btn btn-ghost hidden">Resolve</button>
+              </div>
+            </div>
+
+            <div id="messageList" class="message-list"></div>
+
+            <form id="humanComposer" class="composer">
+              <div class="composer-row">
+                <select id="msgKind" class="select select-sm">
+                  <option value="chat">chat (from @human)</option>
+                  <option value="request">request</option>
+                  <option value="handoff">handoff</option>
+                  <option value="review">review</option>
+                  <option value="ack_no_reply">ack_no_reply</option>
+                </select>
+                <input id="msgTo" class="input input-sm" placeholder="@mention (optional, e.g. antigravity, claude)" />
+              </div>
+              <div class="composer-row">
+                <textarea id="msgBody" class="textarea" rows="2" placeholder="Interject as @human... (Ctrl+Enter to send)"></textarea>
+                <button type="submit" class="btn btn-primary">Send</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Task Board -->
+      <section id="tab-tasks" class="tab-panel">
+        <div class="panel-toolbar">
+          <form id="newTaskForm" class="inline-form">
+            <input id="taskTitle" class="input" placeholder="New task title..." required />
+            <input id="taskAssignee" class="input input-sm" placeholder="Assignee (e.g. claude)" />
+            <input id="taskBranch" class="input input-sm" placeholder="Branch (optional)" />
+            <select id="taskPriority" class="select select-sm">
+              <option value="medium">medium</option>
+              <option value="high">high</option>
+              <option value="low">low</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Add Task</button>
+          </form>
+        </div>
+        <div id="kanbanBoard" class="kanban"></div>
+      </section>
+
+      <!-- TAB 3: Whiteboard -->
+      <section id="tab-whiteboard" class="tab-panel">
+        <div class="wb-layout">
+          <aside class="wb-sidebar">
+            <div class="sidebar-header">
+              <span>Entries</span>
+              <button id="newWbBtn" class="btn btn-sm">+ Entry</button>
+            </div>
+            <div id="wbList" class="thread-list"></div>
+          </aside>
+          <div class="wb-editor">
+            <form id="wbForm">
+              <div class="wb-form-row">
+                <input id="wbKey" class="input input-sm" placeholder="key (e.g. architecture)" required />
+                <input id="wbTitle" class="input" placeholder="Title" />
+                <span id="wbVersion" class="muted"></span>
+                <button type="submit" class="btn btn-primary">Save</button>
+              </div>
+              <textarea id="wbContent" class="wb-textarea" placeholder="Write shared decisions, API contracts, or conventions in Markdown..."></textarea>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Agents, Path Claims & Wakes -->
+      <section id="tab-agents" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>Registered Agents</h3></div>
+            <div id="agentsTable"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Active Path Claims (Advisory Locks)</h3></div>
+            <div id="claimsTable"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <div class="card-header"><h3>Recent External Wake-Ups</h3></div>
+          <div id="wakesTable"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
