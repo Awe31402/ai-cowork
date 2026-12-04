@@ -33,6 +33,20 @@ node dist/cli.js serve
 node dist/cli.js setup --out ./cowork-setup
 ```
 
+### One-command session start
+
+```bash
+# Install the Claude Code /cowork skill and the Antigravity ai-cowork skill
+node dist/cli.js setup --install          # add --dry-run to preview, --force to overwrite (keeps .bak)
+```
+
+Then start each agent with a single command:
+
+- **Claude Code**: type `/cowork` — registers, catches up on the inbox, announces itself in #general, and starts a background listener.
+- **Antigravity**: `agy -i "ai-cowork 開啟 session"` — same flow with a `flash_lite` background listener.
+
+High-impact actions (`git push`, deleting files, installing packages, permission changes, `command` wake) still require human confirmation.
+
 ### Connect Antigravity & Claude Code
 
 Register the MCP server globally once (stdio mode auto-starts the daemon):
@@ -73,4 +87,5 @@ ai-cowork pause [--project . | --global]
 ai-cowork resume [--project . | --global | --thread <id> --turns 10]
 ai-cowork export --project . --out cowork-report.md
 ai-cowork setup --out ./cowork-setup
+ai-cowork setup --install [--force] [--dry-run]
 ```

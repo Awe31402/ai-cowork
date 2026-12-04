@@ -6,7 +6,7 @@ import { HubService } from './core/hub.js';
 import { ensureDaemonRunning, HubHttpClient } from './daemon/client.js';
 import { HubDaemon, isLoopbackHost } from './daemon/server.js';
 import { runStdioMcpServer } from './mcp/stdio.js';
-import { generateSetupTemplates } from './templates/playbook.js';
+import { generateSetupTemplates, installSetupTemplates } from './templates/playbook.js';
 import type { MessageKind } from './types.js';
 
 function parseFlags(args: string[]): { flags: Record<string, string | boolean>; positional: string[] } {
@@ -78,7 +78,12 @@ Usage:
       Test an agent's configured wake adapter (tmux / command)
 
   ai-cowork setup [--out <dir>] [--project <path>]
-      Generate Antigravity SKILL.md, CLAUDE.md snippet, Claude Code hook, and MCP configs
+      Generate Antigravity SKILL.md, Claude /cowork skill, CLAUDE.md snippet, Claude Code hook, and MCP configs
+
+  ai-cowork setup --install [--force] [--dry-run]
+      Install the Claude /cowork skill (~/.claude/skills/cowork/) and the Antigravity
+      ai-cowork skill (~/.gemini/config/skills/ai-cowork/). Existing files that differ
+      are skipped unless --force (a .bak copy is kept)
 `);
 }
 
@@ -168,16 +173,35 @@ async function main(): Promise<void> {
       projectPath,
     });
 
+    if (boolFlag(flags, 'install')) {
+      const dryRun = boolFlag(flags, 'dry-run');
+      const results = installSetupTemplates(templates, {
+        force: boolFlag(flags, 'force'),
+        dryRun,
+      });
+      console.log(dryRun ? 'Dry run — no files written:' : 'Installed ai-cowork skills:');
+      for (const r of results) {
+        console.log(`  [${r.status}] ${r.label}: ${r.path}`);
+      }
+      if (results.some((r) => r.status === 'skipped')) {
+        console.log('Some files differ from the template and were kept. Re-run with --force to overwrite (a .bak copy is kept).');
+      }
+      console.log('\nStart a session: in Claude Code type /cowork; in Antigravity run: agy -i "ai-cowork 開啟 session"');
+      if (!outDir) return;
+    }
+
     if (outDir) {
       const target = path.resolve(outDir);
       fs.mkdirSync(target, { recursive: true });
       fs.writeFileSync(path.join(target, 'SKILL.md'), templates.antigravitySkill, 'utf8');
+      fs.writeFileSync(path.join(target, 'claude-cowork-SKILL.md'), templates.claudeCoworkSkill, 'utf8');
       fs.writeFileSync(path.join(target, 'CLAUDE-cowork.md'), templates.claudeMdSnippet, 'utf8');
       fs.writeFileSync(path.join(target, 'claude-hooks.json'), templates.claudeHookConfig, 'utf8');
       fs.writeFileSync(path.join(target, 'mcp-stdio.json'), templates.mcpConfigStdio, 'utf8');
       fs.writeFileSync(path.join(target, 'mcp-http.json'), templates.mcpConfigHttp, 'utf8');
       console.log(`Setup templates written to ${target}:`);
       console.log('  - SKILL.md           (Antigravity skill)');
+      console.log('  - claude-cowork-SKILL.md (Claude Code /cowork skill → ~/.claude/skills/cowork/SKILL.md)');
       console.log('  - CLAUDE-cowork.md   (Append to project CLAUDE.md)');
       console.log('  - claude-hooks.json  (Merge into .claude/settings.json)');
       console.log('  - mcp-stdio.json     (Global stdio MCP config)');
@@ -186,7 +210,7 @@ async function main(): Promise<void> {
       console.log('=== MCP Config (stdio — auto-starts daemon) ===\n' + templates.mcpConfigStdio);
       console.log('\n=== MCP Config (Streamable HTTP) ===\n' + templates.mcpConfigHttp);
       console.log('\n=== Claude Code Hook Snippet ===\n' + templates.claudeHookConfig);
-      console.log('\nTip: pass --out ./cowork-setup to write SKILL.md & CLAUDE-cowork.md files.');
+      console.log('\nTip: pass --out ./cowork-setup to write skill files, or --install to install the skills globally.');
     }
     return;
   }
